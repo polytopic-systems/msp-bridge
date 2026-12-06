@@ -2410,10 +2410,11 @@ export class FirewallaClient {
       }
 
       // Use global endpoint with box parameter for filtering
-      // Note: groupBy parameter conflicts with query+box combination, so we do client-side grouping
+      // Note: groupBy parameter conflicts with query+box combination, so we do client-side grouping.
+      // MSP Bridge: the largest flows of the period (total:desc), not the newest, so the sums cover the period.
       const params: Record<string, unknown> = {
         query: `ts:${begin}-${end}`,
-        sortBy: 'ts:desc',
+        sortBy: 'total:desc',
       };
 
       // Scope to the box named, else FIREWALLA_BOX_ID, with the query
@@ -2423,7 +2424,7 @@ export class FirewallaClient {
       const response = await this.requestPages<any>(
         '/v2/flows',
         params,
-        Math.min(validatedTop * 10, 1000)
+        Math.min(Math.max(validatedTop * 50, 500), 1000)
       );
 
       // Process and aggregate bandwidth by device

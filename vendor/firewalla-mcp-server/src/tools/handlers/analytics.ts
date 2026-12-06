@@ -43,8 +43,8 @@ export class GetBoxesHandler extends BaseToolHandler {
       enableGeoEnrichment: false,
       enableFieldNormalization: false,
       additionalMeta: {
-        data_source: 'flow_trends',
-        entity_type: 'historical_flow_data',
+        data_source: 'boxes',
+        entity_type: 'box',
         supports_geographic_enrichment: false,
         supports_field_normalization: false,
         standardization_version: '2.0.0',
@@ -114,7 +114,7 @@ export class GetBoxesHandler extends BaseToolHandler {
           mode: finalBox.mode,
           version: finalBox.version,
           online: SafeAccess.getNestedValue(finalBox, 'online', false),
-          last_seen: SafeAccess.getNestedValue(finalBox, 'lastSeen', 0),
+          last_seen: finalBox.lastSeen || finalBox.last_seen || null, // MSP Bridge: null, not 0, when not sent
           license: SafeAccess.getNestedValue(finalBox, 'license', null),
           public_ip: finalBox.publicIP || finalBox.public_ip || 'unknown',
           group: finalBox.group,
@@ -660,7 +660,7 @@ export class GetRecentFlowActivityHandler extends BaseToolHandler {
       const oldestFlow = flows[flows.length - 1];
       const newestFlow = flows[0];
       const timeSpanSeconds = (newestFlow.ts || 0) - (oldestFlow.ts || 0);
-      const timeSpanMinutes = Math.round(timeSpanSeconds / 60);
+      const timeSpanMinutes = Math.round((Math.max(0, timeSpanSeconds) / 60) * 10) / 10; // MSP Bridge: one decimal
 
       // Analyze the flows for summary statistics
       const protocolCounts = new Map<string, number>();
@@ -699,7 +699,8 @@ export class GetRecentFlowActivityHandler extends BaseToolHandler {
         flows_analyzed: flows.length,
         pages_fetched: pagesProcessed,
         time_span_minutes: timeSpanMinutes,
-        data_period: `Last ${timeSpanMinutes} minutes`,
+        data_period: timeSpanSeconds < 120 ? `Last ${Math.max(0, timeSpanSeconds)} seconds` : `Last ${timeSpanMinutes} minutes`,
+        time_span_seconds: Math.max(0, timeSpanSeconds),
         activity_summary: {
           total_flows: flows.length,
           blocked_flows: blockedCount,

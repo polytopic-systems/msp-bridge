@@ -491,11 +491,11 @@ export class SearchFlowsHandler extends BaseToolHandler {
             'source.ip',
             'unknown'
           ),
-          source_country: SafeAccess.getNestedValue(
-            flow as any,
-            'source.geo.country',
-            'unknown'
-          ),
+          // MSP Bridge: fall back to the flow's region, which is the remote side's country
+          source_country:
+            (SafeAccess.getNestedValue(flow as any, 'source.geo.country', '') as string) ||
+            ((flow as any).direction === 'inbound' && (flow as any).region) ||
+            'unknown',
           source_city: SafeAccess.getNestedValue(
             flow as any,
             'source.geo.city',
@@ -511,11 +511,10 @@ export class SearchFlowsHandler extends BaseToolHandler {
             'destination.ip',
             'unknown'
           ),
-          destination_country: SafeAccess.getNestedValue(
-            flow as any,
-            'destination.geo.country',
-            'unknown'
-          ),
+          destination_country:
+            (SafeAccess.getNestedValue(flow as any, 'destination.geo.country', '') as string) ||
+            ((flow as any).direction !== 'inbound' && (flow as any).region) ||
+            'unknown',
           destination_city: SafeAccess.getNestedValue(
             flow as any,
             'destination.geo.city',
