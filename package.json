@@ -5,6 +5,7 @@
   "description": "MSP Bridge: hosted, multi-tenant Firewalla MSP MCP server on Cloudflare Workers with Clerk organizations",
   "scripts": {
     "dev": "wrangler dev --env staging",
+    "build:docs": "npm --prefix docs ci --no-audit --no-fund && npm --prefix docs run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:workerd": "cd test/workerd && wrangler d1 migrations apply DB --local && wrangler dev --port 8788",

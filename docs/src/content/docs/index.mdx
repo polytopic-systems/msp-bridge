@@ -1,0 +1,55 @@
+---
+title: MSP Bridge
+description: A hosted MCP server that connects Claude, Cursor and other AI clients to your Firewalla MSP accounts.
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+MSP Bridge is a hosted [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for **Firewalla MSP**.
+Connect Claude, Cursor or any MCP client to one URL, sign in, and ask about alarms, flows, devices, rules and bandwidth
+across every box your MSP accounts manage. It's free to use.
+
+```text
+https://mspbridge.polytopic.systems/mcp
+```
+
+<CardGrid>
+  <Card title="Organizations" icon="seti:folder">
+    Each Clerk organization keeps its own Firewalla MSP accounts. You can belong to many organizations, and your AI
+    client picks one when you sign in.
+  </Card>
+  <Card title="Sealed API tokens" icon="seti:lock">
+    MSP API tokens are sealed with a post-quantum hybrid (ML-KEM-768 + X25519) and AES-256-GCM, and never shown again.
+  </Card>
+  <Card title="Read-only by default" icon="approve-check">
+    28 read tools are on. The 11 write tools stay off until an org admin turns them on for an account.
+  </Card>
+  <Card title="Audit log" icon="list-format">
+    Every tool call is logged with each Firewalla API request it made, in UTC, so you can match it with the MSP portal.
+  </Card>
+</CardGrid>
+
+## How it works
+
+1. You sign in to the dashboard and choose or create an organization.
+2. An org admin adds a Firewalla MSP account: its MSP domain (like `yourname.firewalla.net`) and API token. MSP Bridge
+   checks the token with Firewalla, seals it, and keeps only the last four characters visible.
+3. You add the MCP URL to your AI client. The client opens a sign-in page, you pick the organization, and the client
+   gets an access token that only works for MSP Bridge.
+4. When the AI calls a tool, MSP Bridge checks that you're still a member of the organization, opens that account's
+   token, calls the Firewalla MSP API, returns the result to your AI client, and writes an audit entry.
+
+MSP Bridge runs the open-source [firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) (MIT) on
+Cloudflare Workers, with a few fixes listed in its repository, and adds organizations, account selection, sealed
+storage and the audit log.
+
+<CardGrid>
+  <LinkCard title="Get started" href="/docs/getting-started/" />
+  <LinkCard title="Tool reference" href="/docs/tools/" />
+  <LinkCard title="Security" href="/docs/security/" />
+  <LinkCard title="Privacy policy" href="/docs/privacy/" />
+</CardGrid>
+
+:::note
+MSP Bridge is an independent service by Polytopic Systems. It is not made by or affiliated with Firewalla Inc.
+:::

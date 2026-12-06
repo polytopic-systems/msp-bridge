@@ -1,5 +1,7 @@
 export interface Env {
   DB: D1Database;
+  /** Static assets: the docs site (Astro Starlight) built into web-dist/docs. */
+  ASSETS?: Fetcher;
   /** 'production' | 'staging' | 'development' */
   SITE_ENV: string;
   /** Public origin, e.g. https://mspbridge.polytopic.systems (no trailing slash). The MCP URL is SITE_URL + /mcp. */

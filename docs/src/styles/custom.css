@@ -1,0 +1,19 @@
+/* MSP Bridge colors (match web/site.css) */
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #0d2b29;
+  --sl-color-accent: #4fd1c5;
+  --sl-color-accent-high: #b8f2ec;
+  --sl-color-white: #eef2f6;
+  --sl-color-gray-1: #d5dbe2;
+  --sl-color-gray-2: #9aa5b1;
+  --sl-color-gray-3: #6b7682;
+  --sl-color-gray-4: #2a333e;
+  --sl-color-gray-5: #1c232c;
+  --sl-color-gray-6: #0f141a;
+  --sl-color-black: #07090c;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d4f5f1;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #0b3d39;
+}

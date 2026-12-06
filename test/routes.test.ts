@@ -121,6 +121,21 @@ describe('site', () => {
     expect((await call('POST', '/')).status).toBe(404);
   });
 
+  it('redirects /privacy and /docs, serves docs from assets with the docs CSP', async () => {
+    const p = await worker.fetch(new Request(`${SITE}/privacy`), env, ctx);
+    expect(p.status).toBe(301);
+    expect(p.headers.get('location')).toBe(`${SITE}/docs/privacy/`);
+    const d = await worker.fetch(new Request(`${SITE}/docs`), env, ctx);
+    expect(d.headers.get('location')).toBe(`${SITE}/docs/`);
+    expect((await call('GET', '/docs/')).status).toBe(404);
+    env.ASSETS = { fetch: async () => new Response('<h1>Privacy</h1>', { headers: { 'content-type': 'text/html; charset=utf-8' } }) } as unknown as Fetcher;
+    const page = await call('GET', '/docs/privacy/');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('Privacy');
+    expect(page.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+  });
+
   it('guards /mcp: CORS preflight, 401 with the metadata pointer', async () => {
     expect((await call('OPTIONS', '/mcp')).status).toBe(204);
     const r = await call('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });

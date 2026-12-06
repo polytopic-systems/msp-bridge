@@ -1,0 +1,15 @@
+{
+  "name": "msp-bridge-docs",
+  "private": true,
+  "type": "module",
+  "description": "MSP Bridge documentation and privacy policy (Astro Starlight), served by the Worker at /docs",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14"
+  }
+}

@@ -1,5 +1,8 @@
 node_modules/
 dist/
+web-dist/
+docs/node_modules/
+docs/.astro/
 .wrangler/
 .dev.vars*
 !.dev.vars.example
