@@ -11,7 +11,8 @@
     "build": "wrangler deploy --dry-run --outdir dist --env staging",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --env staging",
     "db:migrate:staging": "wrangler d1 migrations apply DB --remote --env staging",
-    "deploy:staging": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging"
+    "deploy:staging": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging",
+    "deploy:prod": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "dependencies": {
     "@clerk/backend": "3.36.0",

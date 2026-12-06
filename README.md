@@ -64,9 +64,18 @@ npm run deploy:staging                                    # https://msp-bridge-s
 
 The staging MCP URL is registered with the Clerk development instance (`configure_mcp_server`).
 
-Production (`mspbridge.polytopic.systems`): not done yet. Needs a Clerk production instance, a D1 database, the
-custom domain route on polytopic.systems, the production MCP URL registered with Clerk, and new secrets. Never reuse the
-staging `MASTER_KEY`. Back the production `MASTER_KEY` up somewhere safe: without it, the sealed tokens can't be opened.
+Production (`mspbridge.polytopic.systems`, set up Dec 6 2026): Clerk production instance on
+`mspbridge.polytopic.systems` (Frontend API `clerk.mspbridge.polytopic.systems`, its DNS records added in the
+polytopic.systems zone), D1 `msp-bridge` (schema applied), production MCP URL registered with Clerk. Apple, GitHub and
+Google sign-in are off in production until they get their own OAuth credentials; email codes work.
+
+```sh
+npx wrangler secret put CLERK_SECRET_KEY                  # sk_live_… from the Clerk dashboard, production instance
+openssl rand -base64 32 | npx wrangler secret put MASTER_KEY   # a NEW key, never staging's; back it up first
+npm run deploy:prod                                       # also creates the custom domain's DNS record
+```
+
+Without the production `MASTER_KEY`, sealed tokens can't be opened: keep a copy somewhere safe.
 
 ## Updating the vendored server
 
