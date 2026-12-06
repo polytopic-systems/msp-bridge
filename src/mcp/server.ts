@@ -106,6 +106,28 @@ function handlerOf(server: Server, method: string): Handler {
   return h;
 }
 
+/**
+ * Upstream's descriptions and messages name its env vars; here each of those is a per-account setting on the
+ * dashboard, so the wording says that instead.
+ */
+const HOSTED_WORDING: Array<[RegExp, string]> = [
+  [/FIREWALLA_ENABLE_WRITE_TOOLS\s*=\s*true/g, 'write tools turned on for the account in MSP Bridge'],
+  [/FIREWALLA_ENABLE_WRITE_TOOLS/g, 'the account\'s write tools setting in MSP Bridge'],
+  [/FIREWALLA_DEFAULT_BOX_ID/g, 'the account\'s default box'],
+  [/FIREWALLA_BOX_ID/g, 'the account\'s box scope'],
+  [/FIREWALLA_MSP_ID/g, 'the account\'s MSP domain'],
+  [/FIREWALLA_MSP_TOKEN/g, 'the account\'s MSP API token'],
+];
+export function hostedWording(s: string): string {
+  return HOSTED_WORDING.reduce((acc, [re, to]) => acc.replace(re, to), s);
+}
+
+function rewordResult<T>(result: T): T {
+  const r = result as { content?: Array<{ type?: string; text?: string }> };
+  if (!Array.isArray(r?.content)) return result;
+  return { ...r, content: r.content.map((c) => (c?.type === 'text' && typeof c.text === 'string' ? { ...c, text: hostedWording(c.text) } : c)) } as T;
+}
+
 const text = (t: string, isError = false) => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) });
 
 /**
@@ -114,12 +136,19 @@ const text = (t: string, isError = false) => ({ content: [{ type: 'text', text: 
 export async function serverFor(ctx: Ctx, resolution: Resolution): Promise<Server> {
   const client = resolution.ok ? await clientFor(ctx.env, resolution.account) : placeholderClient();
   const server = buildServer(client, canWrite(resolution));
+  // Clients show this name; upstream's instructions are kept, in hosted wording.
+  const internals = server as unknown as { _serverInfo: { name: string; version: string; title?: string }; _instructions?: string };
+  internals._serverInfo = { ...internals._serverInfo, name: 'msp-bridge', title: 'MSP Bridge (Firewalla MSP)' };
+  if (internals._instructions) {
+    internals._instructions = `${hostedWording(internals._instructions)}\n\nMSP Bridge: this server can reach several Firewalla MSP accounts. Call list_msp_accounts to see them, and pass \`account\` (id or slug) to any tool to pick one; without it, the organization's default account is used.`;
+  }
   const listTools = handlerOf(server, 'tools/list');
   const callTool = handlerOf(server, 'tools/call');
 
   server.setRequestHandler(ListToolsRequestSchema, async (req, extra) => {
     const res = (await listTools(req, extra)) as { tools: Array<{ name: string; inputSchema: { properties?: Record<string, unknown> } }> };
-    const tools = res.tools.map((t) => ({
+    const reworded = JSON.parse(hostedWording(JSON.stringify(res.tools))) as typeof res.tools;
+    const tools = reworded.map((t) => ({
       ...t,
       inputSchema: { ...t.inputSchema, properties: { ...(t.inputSchema.properties ?? {}), account: ACCOUNT_PROP } },
     }));
@@ -179,6 +208,7 @@ export async function serverFor(ctx: Ctx, resolution: Resolution): Promise<Serve
       void audit('error', e instanceof Error ? e.message : 'failed', requests, Date.now() - started);
       throw e;
     }
+    result = rewordResult(result);
     const isError = !!(result as { isError?: boolean })?.isError;
     void audit(isError ? 'error' : 'ok', isError ? firstText(result) : null, requests, Date.now() - started);
     return result as never;

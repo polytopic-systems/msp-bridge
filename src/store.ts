@@ -294,6 +294,7 @@ export async function writeAudit(env: Env, e: AuditEntry, now = Date.now()): Pro
 }
 
 export type AuditRow = {
+  seq: number;
   id: string;
   account_id: string | null;
   user_id: string;
@@ -317,8 +318,10 @@ export async function readAudit(
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
   const where = ['tenant_id = ?'];
   const binds: unknown[] = [tenantId];
+  // The cursor is SQLite's rowid (insertion order): rows logged in the same millisecond keep a stable order and
+  // none are skipped at a page boundary.
   if (opts.before) {
-    where.push('created_at < ?');
+    where.push('rowid < ?');
     binds.push(opts.before);
   }
   if (opts.accountId) {
@@ -326,8 +329,8 @@ export async function readAudit(
     binds.push(opts.accountId);
   }
   const { results } = await env.DB.prepare(
-    `SELECT id, account_id, user_id, actor, client_id, action, args, msp_requests, status, error, duration_ms, request_id, created_at
-     FROM audit_log WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT ${limit}`,
+    `SELECT rowid AS seq, id, account_id, user_id, actor, client_id, action, args, msp_requests, status, error, duration_ms, request_id, created_at
+     FROM audit_log WHERE ${where.join(' AND ')} ORDER BY rowid DESC LIMIT ${limit}`,
   )
     .bind(...binds)
     .all<AuditRow>();

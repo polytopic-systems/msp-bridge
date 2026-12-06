@@ -188,12 +188,12 @@ export async function handleApi(req: Request, env: Env, url: URL): Promise<Respo
     const users = await userNames(env, [...new Set(rows.map((r) => r.user_id))]);
     return json({
       users,
-      entries: rows.map((r) => ({
+      entries: rows.map(({ seq: _seq, ...r }) => ({
         ...r,
         args: r.args ? safeParse(r.args) : null,
         msp_requests: r.msp_requests ? safeParse(r.msp_requests) : [],
       })),
-      next_before: rows.length === 50 ? rows[rows.length - 1].created_at : null,
+      next_before: rows.length === 50 ? rows[rows.length - 1].seq : null,
     });
   }
 

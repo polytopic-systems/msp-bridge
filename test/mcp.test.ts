@@ -136,3 +136,19 @@ describe('hosted MCP', () => {
     expect(r.ok && r.account.id).toBe(second.id);
   });
 });
+
+describe('hosted wording', () => {
+  it('names the server MSP Bridge and replaces env var names in tool text', async () => {
+    const env = makeEnv();
+    await createAccount(env, {
+      tenantId: 'org_a', userId: 'user_1', name: 'Harbor', mspDomain: 'acme.firewalla.net', token: TOKEN,
+      boxId: null, defaultBoxId: null, writeEnabled: false, verifiedAt: null,
+    });
+    const { client } = await connect(env, [{ tenantId: 'org_a', role: 'org:member', name: 'Acme', personal: false }]);
+    expect(client.getServerVersion()?.name).toBe('msp-bridge');
+    expect(client.getInstructions()).toContain('list_msp_accounts');
+    const all = JSON.stringify((await client.listTools()).tools) + (client.getInstructions() ?? '');
+    expect(all).not.toMatch(/FIREWALLA_[A-Z_]+/);
+    expect(all).toContain("the account's box scope");
+  });
+});

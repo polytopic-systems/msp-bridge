@@ -49,7 +49,7 @@ cp .dev.vars.example .dev.vars      # CLERK_SECRET_KEY (dev instance), MASTER_KE
 npm run db:migrate:local
 npm run dev                         # http://localhost:8787
 npm test                            # unit tests
-npm run test:workerd                # then POST JSON-RPC to http://localhost:8788
+npm run test:workerd                # then: curl -s localhost:8788/all  (all 40 tools against a fake MSP API)
 ```
 
 ## Deploy
