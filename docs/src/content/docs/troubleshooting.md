@@ -25,3 +25,8 @@ Membership is rechecked at least every five minutes; after that the organization
 
 **Sign-in buttons for Google, GitHub or Apple are missing.**
 Sign-in uses your email address for now.
+
+## Getting help
+
+If your problem isn't covered here, email [support@polytopic.systems](mailto:support@polytopic.systems). Include
+the organization name and the time it happened, and never send your MSP token.

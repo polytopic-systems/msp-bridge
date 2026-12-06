@@ -32,3 +32,8 @@ description: How MSP Bridge protects Firewalla MSP API tokens and your organizat
 - Pages are served with a strict Content Security Policy, and the dashboard can't be framed by other sites.
 
 See the [privacy policy](/docs/privacy/) for what is stored and for how long.
+
+## Reporting a security issue
+
+Email [support@polytopic.systems](mailto:support@polytopic.systems) with the details. Please don't include live
+Firewalla MSP tokens or other secrets in the message.

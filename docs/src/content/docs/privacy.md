@@ -106,3 +106,8 @@ Cloudflare secret outside the database. Connections use HTTPS. See [Security](/d
 ## Changes
 
 When this policy changes, we update this page and the date at the top.
+
+## Contact
+
+For questions about this policy or your data, or to ask us to delete data we hold about you, email
+[support@polytopic.systems](mailto:support@polytopic.systems).
