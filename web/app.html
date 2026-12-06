@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · MSP Bridge</title>
+<meta name="robots" content="noindex">
+<meta name="clerk-publishable-key" content="{{CLERK_PUBLISHABLE_KEY}}">
+<meta name="mcp-url" content="{{MCP_URL}}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+{{STAGING_BANNER}}
+<header class="top app-top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="26" height="26"> MSP Bridge</a>
+    <nav>
+      <div id="org-switcher"></div>
+      <div id="user-button"></div>
+    </nav>
+  </div>
+</header>
+<main class="app" id="root">
+  <div class="loading">Loading…</div>
+</main>
+
+<dialog id="account-dialog">
+  <form method="dialog" id="account-form">
+    <header><h3 id="account-dialog-title">Add MSP account</h3><button class="btn small" value="cancel" formnovalidate>Close</button></header>
+    <div class="body">
+      <div class="notice" id="account-notice" hidden></div>
+      <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px 18px">
+        <label class="full" style="grid-column:1/-1">Name<input type="text" name="name" required maxlength="80" placeholder="Harbor Dental" autocomplete="off"></label>
+        <label>MSP domain<input type="text" name="msp_domain" required placeholder="yourname.firewalla.net" autocomplete="off" spellcheck="false"><span class="hint">From your MSP portal's address.</span></label>
+        <label>MSP API token<input type="password" name="token" placeholder="Paste the token" autocomplete="new-password" spellcheck="false"><span class="hint" id="token-hint">Account Settings → API in the MSP portal. Sealed on save, never shown again.</span></label>
+        <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center">
+          <button class="btn small" type="button" id="check-btn">Check with Firewalla</button>
+          <span class="dim" id="check-result"></span>
+        </div>
+        <label>Box scope<select name="box_id"><option value="">Every box on the account</option></select><span class="hint">Limit every query to one box.</span></label>
+        <label>Default box<select name="default_box_id"><option value="">None</option></select><span class="hint">Used by single-box tools when none is named.</span></label>
+        <label class="check" style="grid-column:1/-1"><input type="checkbox" name="write_enabled"><span>Allow write tools (create, pause and delete rules, edit target lists, rename devices, archive, mute and delete alarms). Only org admins can use them.</span></label>
+      </div>
+    </div>
+    <footer><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="save-btn" value="save">Save account</button></footer>
+  </form>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "msp-bridge-smoke",
+  "main": "entry.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": { "geoip-lite": "../../src/shims/geoip-lite.ts" },
+  "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge-smoke", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../../migrations" }],
+  "vars": { "SITE_ENV": "development", "SITE_URL": "http://localhost:8788", "LOG_LEVEL": "warn" }
+}

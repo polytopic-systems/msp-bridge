@@ -1,0 +1,55 @@
+{
+  // MSP Bridge: hosted Firewalla MSP MCP (Clerk orgs, sealed MSP tokens in D1).
+  //   npm run deploy:staging   -> msp-bridge-staging.<account>.workers.dev (Clerk development instance)
+  //   production               -> mspbridge.polytopic.systems: only after the go-ahead (DNS route + Clerk production instance)
+  // Secrets (wrangler secret put <NAME> --env <env>): CLERK_SECRET_KEY, MASTER_KEY (32 random bytes, base64:
+  // `openssl rand -base64 32`). Optional: MASTER_KEY_PREVIOUS (rotation), CLERK_JWT_KEY (networkless verification).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "msp-bridge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "preview_urls": false,
+  // Pages and static files are bundled as text (src/routes/site.ts); no asset upload needed.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg", "**/*.client.js"], "fallthrough": false }],
+  // geoip-lite reads its database from disk; the upstream server's IP enrichment is skipped on Workers.
+  "alias": { "geoip-lite": "./src/shims/geoip-lite.ts" },
+  "triggers": { "crons": ["17 4 * * *"] },
+  "vars": {
+    "SITE_ENV": "production",
+    "SITE_URL": "https://mspbridge.polytopic.systems",
+    "CLERK_PUBLISHABLE_KEY": "PLACEHOLDER_CLERK_PRODUCTION_PUBLISHABLE_KEY",
+    "CLERK_AUTHORIZED_PARTIES": "https://mspbridge.polytopic.systems",
+    "LOG_LEVEL": "warn"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge", "database_id": "PLACEHOLDER_CREATE_AT_PRODUCTION", "migrations_dir": "migrations" }],
+  "ratelimits": [
+    { "name": "RL_API", "namespace_id": "7801", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_MCP", "namespace_id": "7802", "simple": { "limit": 300, "period": 60 } }
+  ],
+  // Not deployed yet: needs the go-ahead to add the custom domain on polytopic.systems.
+  "routes": [{ "pattern": "mspbridge.polytopic.systems", "custom_domain": true }],
+
+  "env": {
+    "staging": {
+      "name": "msp-bridge-staging",
+      "workers_dev": true,
+      "routes": [],
+      "vars": {
+        "SITE_ENV": "staging",
+        "SITE_URL": "https://msp-bridge-staging.info-32c.workers.dev",
+        "CLERK_PUBLISHABLE_KEY": "pk_test_ZW1pbmVudC1tYWdwaWUtNDIyOC5jbGVyay5hY2NvdW50cy5kZXYk",
+        "CLERK_AUTHORIZED_PARTIES": "https://msp-bridge-staging.info-32c.workers.dev,http://localhost:8787",
+        "LOG_LEVEL": "warn"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge-staging", "database_id": "4ad3d491-b463-4a50-a7be-9107d026fa51", "migrations_dir": "migrations" }],
+      "ratelimits": [
+        { "name": "RL_API", "namespace_id": "7811", "simple": { "limit": 120, "period": 60 } },
+        { "name": "RL_MCP", "namespace_id": "7812", "simple": { "limit": 300, "period": 60 } }
+      ],
+      "triggers": { "crons": ["17 4 * * *"] }
+    }
+  }
+}

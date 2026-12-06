@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSP Bridge: Firewalla MSP for every AI assistant</title>
+<meta name="description" content="A hosted MCP server for Firewalla MSP. Connect Claude, Cursor or any MCP client to every box you manage, with organizations, post-quantum sealed API tokens and an audit log of every call.">
+<meta property="og:title" content="MSP Bridge: Firewalla MSP for every AI assistant">
+<meta property="og:description" content="Hosted MCP for Firewalla MSP with organizations, post-quantum sealed API tokens and a full audit log.">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+{{STAGING_BANNER}}
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="26" height="26"> MSP Bridge <small>by Polytopic Systems</small></a>
+    <nav>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#security">Security</a>
+      <a class="hide-sm" href="#tools">Tools</a>
+      <a class="hide-sm" href="#connect">Connect</a>
+      <a class="btn small primary" href="/app">Open dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="grid-bg"></div>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Hosted MCP for Firewalla MSP</span>
+        <h1>Ask your AI about <em>every network</em> you manage.</h1>
+        <p class="lede">MSP Bridge connects Claude, Cursor and any MCP client to your Firewalla MSP accounts. Alarms, flows, devices, rules and bandwidth across all your boxes, with one sign-in, per-organization keys and a log of every call. Free to use.</p>
+        <div class="cta">
+          <a class="btn primary" href="/app">Get started free</a>
+          <a class="btn" href="#connect">Connect a client</a>
+        </div>
+      </div>
+      <div class="terminal" aria-label="Example conversation">
+        <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="u">you</span>  Which client networks had new security alarms overnight?
+
+<span class="t">●</span> <span class="d">list_msp_accounts · get_active_alarms · get_device_status</span>
+
+<span class="u">claude</span>  Two of your 14 boxes did.
+  • <b>Harbor Dental</b> (Gold Plus): 3 alarms for an
+    unknown device scanning ports on 10.0.4.0/24.
+  • <b>Lakeview Office</b> (Purple): 1 large upload
+    to a new region at 02:14.
+  Want me to pull the flows for the scanning device?</pre>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>Up in three minutes</h2>
+      <p class="sub">No servers to run and nothing to install on your boxes. Sign in, paste the MSP API token once, and point your AI client at one URL.</p>
+      <div class="steps">
+        <div class="card"><h3>Sign in and pick an organization</h3><p>Use your own organization, or one per client team. Invite colleagues; you can belong to as many organizations as you need.</p></div>
+        <div class="card"><h3>Add your MSP accounts</h3><p>An org admin adds the MSP domain and API token. We check it against Firewalla, seal it, and never show it again. Scope it to one box if you like.</p></div>
+        <div class="card"><h3>Connect your AI client</h3><p>Add the MCP URL to Claude, Cursor or any MCP client. You sign in through the same account, pick the organization, and you're in.</p></div>
+      </div>
+      <div class="diagram">Claude / Cursor / any MCP client
+        │  OAuth 2.1 (Clerk), audience-bound token
+        ▼
+  MSP Bridge on Cloudflare Workers ── org membership check ── audit log (D1)
+        │  token opened per call: X25519 + ML-KEM-768 → AES-256-GCM
+        ▼
+  yourname.firewalla.net  (Firewalla MSP API v2)  ──►  every box on the account</div>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="wrap">
+      <h2>Built like it holds the keys to your clients' networks</h2>
+      <p class="sub">Because it does. Every design choice starts from one question: what happens if someone gets a copy of the database?</p>
+      <div class="cards">
+        <div class="card"><div class="ic">PQ</div><h3>Post-quantum sealed tokens</h3><p>Each MSP token gets its own hybrid envelope: ML-KEM-768 and X25519 (X-Wing) agree a fresh key, AES-256-GCM seals the token. A database copy alone opens nothing, today or after quantum computers arrive.</p></div>
+        <div class="card"><div class="ic">ORG</div><h3>Organization isolation</h3><p>Accounts belong to an organization, and every envelope is bound to its organization and account. Membership is checked against Clerk on every connection. Only org admins add, rotate or remove keys.</p></div>
+        <div class="card"><div class="ic">LOG</div><h3>Audit log you can reconcile</h3><p>Every tool call is logged with who made it, from which AI client, and each Firewalla API request it sent, in UTC to the millisecond, so you can match it line by line with the MSP portal.</p></div>
+        <div class="card"><div class="ic">RO</div><h3>Read-only by default</h3><p>28 read tools are on. The 11 write tools (rules, target lists, alarms, device names) stay off until an org admin turns them on for an account, and then only admins can use them.</p></div>
+        <div class="card"><div class="ic">0</div><h3>Write-only secrets</h3><p>Tokens go in once over TLS and never come back out: the dashboard only shows the last four characters. Rotating is a paste; the new token is checked before it replaces the old one.</p></div>
+        <div class="card"><div class="ic">*.fw</div><h3>Sent only to Firewalla</h3><p>A token can only ever be used against a *.firewalla.net MSP domain, over HTTPS, from the Worker. It is never sent to your AI client or stored in logs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <h2>Every tool from the open-source Firewalla MCP server</h2>
+      <p class="sub">MSP Bridge runs <a href="https://github.com/amittell/firewalla-mcp-server">firewalla-mcp-server</a> (MIT) for you, unchanged, and adds account selection across your organizations.</p>
+      <div class="tools">
+        <div class="card"><span class="tag">Security</span><ul><li>get_active_alarms</li><li>get_specific_alarm</li><li>search_alarms</li></ul></div>
+        <div class="card"><span class="tag">Network</span><ul><li>get_flow_data</li><li>get_bandwidth_usage</li><li>search_flows</li><li>get_access_points</li><li>get_wifi_networks</li></ul></div>
+        <div class="card"><span class="tag">Devices &amp; rules</span><ul><li>get_device_status</li><li>search_devices</li><li>get_network_rules</li><li>get_target_lists</li></ul></div>
+        <div class="card"><span class="tag">Analytics</span><ul><li>get_boxes</li><li>get_simple_statistics</li><li>get_flow_trends</li><li>get_alarm_trends</li></ul></div>
+      </div>
+      <p class="muted" style="margin-top:18px"><span class="tag write">Opt-in</span>&nbsp; create_rule, pause_rule, resume_rule, delete_rule, create/update/delete_target_list, rename_device, archive_alarm, mute_alarm, delete_alarm.</p>
+    </div>
+  </section>
+
+  <section id="connect">
+    <div class="wrap">
+      <h2>Connect your AI client</h2>
+      <p class="sub">One URL for everything. When your client asks you to sign in, choose the organization whose accounts it should use.</p>
+      <div class="connect">
+        <div><p><b>Claude</b> (web, desktop, mobile): Settings → Connectors → Add custom connector, and paste:</p><div class="code">{{MCP_URL}}</div></div>
+        <div><p><b>Claude Code</b>:</p><div class="code">claude mcp add --transport http msp-bridge {{MCP_URL}}</div></div>
+        <div><p><b>Cursor, VS Code, Windsurf</b> and other clients:</p><div class="code">{ "mcpServers": { "msp-bridge": { "url": "{{MCP_URL}}" } } }</div></div>
+        <div><p><b>Several MSP accounts?</b> Each tool takes an optional <code>account</code>. Ask your assistant to run <code>list_msp_accounts</code>, or set a default per organization.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>What does it cost?</summary><p>Nothing. MSP Bridge is free to use.</p></details>
+      <details><summary>Where do I find an MSP API token?</summary><p>In your Firewalla MSP portal, under Account Settings → API. Use a token for the MSP domain you sign in to, such as yourname.firewalla.net.</p></details>
+      <details><summary>Can my AI change firewall rules?</summary><p>Only if an org admin turns on write tools for that account, and then only org admins can use them. Every change is in the audit log with the Firewalla request it sent.</p></details>
+      <details><summary>Why "post-quantum"?</summary><p>Data stolen today can be stored and decrypted later. Sealing each token with ML-KEM-768 (NIST FIPS 203) alongside X25519 means a stolen copy stays sealed even against a future quantum computer, and it is never weaker than classic X25519 alone.</p></details>
+      <details><summary>Is this made by Firewalla?</summary><p>No. MSP Bridge is an independent service by Polytopic Systems that uses the public Firewalla MSP API. Firewalla is a trademark of Firewalla Inc.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Polytopic Systems · MSP Bridge</span>
+    <span>Not affiliated with Firewalla Inc. · Built on <a href="https://github.com/amittell/firewalla-mcp-server">firewalla-mcp-server</a> (MIT)</span>
+  </div>
+</footer>
+</body>
+</html>
