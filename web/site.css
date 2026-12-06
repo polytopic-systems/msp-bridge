@@ -143,3 +143,4 @@ table.audit tr.row:hover td { background: var(--panel); }
 .copy-row .code { flex: 1; }
 .signin { display: grid; place-items: center; min-height: 70vh; }
 .loading { color: var(--dim); padding: 60px; text-align: center; }
+[hidden] { display: none !important; }

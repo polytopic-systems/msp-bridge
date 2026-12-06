@@ -362,6 +362,7 @@ async function showAudit() {
   let entries = [];
   let next = null;
   let account = '';
+  const people = {};
 
   panel().replaceChildren(
     h(`<div class="panel-head"><div><h2>Audit log</h2><div class="muted">Every MCP tool call and dashboard change in ${esc(orgLabel())}. Times in your local zone with UTC beside them; each row lists the Firewalla MSP API requests it sent, to match against the MSP portal.</div></div>
@@ -384,6 +385,7 @@ async function showAudit() {
     if (next) q.set('before', String(next));
     if (account) q.set('account', account);
     const r = await api(`/api/audit?${q}`);
+    Object.assign(people, r.users || {});
     entries.push(...r.entries);
     next = r.next_before;
     more.hidden = !next;
@@ -396,7 +398,7 @@ async function showAudit() {
     const frag = h(`<tr class="row"><td title="${esc(fmtUtc(e.created_at))}">${esc(fmtLocal(e.created_at))}<div class="dim mono" style="font-size:11px">${esc(fmtUtc(e.created_at))}</div></td>
       <td class="mono">${esc(e.action)}<div class="dim" style="font-size:11px">${esc(e.actor === 'mcp' ? 'via MCP' : 'dashboard')}</div></td>
       <td>${esc(names[e.account_id] ?? (e.account_id ? 'removed account' : '—'))}</td>
-      <td class="mono" style="font-size:12px">${esc(e.user_id)}${e.client_id ? `<div class="dim">${esc(e.client_id)}</div>` : ''}</td>
+      <td style="font-size:12px" title="${esc(e.user_id)}">${esc(people[e.user_id]?.name || people[e.user_id]?.email || e.user_id)}${people[e.user_id]?.name && people[e.user_id]?.email ? `<div class="dim">${esc(people[e.user_id].email)}</div>` : ''}${e.client_id ? `<div class="dim mono">${esc(e.client_id)}</div>` : ''}</td>
       <td><span class="st ${esc(e.status)}">${esc(e.status)}</span></td>
       <td>${reqs.length}</td><td>${e.duration_ms != null ? `${e.duration_ms} ms` : ''}</td></tr>
       <tr class="detail" hidden><td colspan="7"><dl class="kv">
@@ -417,14 +419,14 @@ async function showAudit() {
   });
   more.addEventListener('click', () => load(false).catch(showPanelError));
   document.getElementById('audit-csv').addEventListener('click', () => {
-    const cols = ['created_at_utc', 'action', 'actor', 'account', 'user_id', 'client_id', 'status', 'duration_ms', 'msp_method', 'msp_path', 'msp_status', 'msp_at_utc', 'error', 'entry_id'];
+    const cols = ['created_at_utc', 'action', 'actor', 'account', 'user_id', 'user_email', 'client_id', 'status', 'duration_ms', 'msp_method', 'msp_path', 'msp_status', 'msp_at_utc', 'error', 'entry_id'];
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [cols.join(',')];
     for (const e of entries) {
       const reqs = Array.isArray(e.msp_requests) && e.msp_requests.length ? e.msp_requests : [null];
       for (const r of reqs) {
         lines.push(
-          [new Date(e.created_at).toISOString(), e.action, e.actor, names[e.account_id] ?? e.account_id, e.user_id, e.client_id, e.status, e.duration_ms, r?.method, r?.path, r?.status, r ? new Date(r.at).toISOString() : '', e.error, e.id]
+          [new Date(e.created_at).toISOString(), e.action, e.actor, names[e.account_id] ?? e.account_id, e.user_id, people[e.user_id]?.email, e.client_id, e.status, e.duration_ms, r?.method, r?.path, r?.status, r ? new Date(r.at).toISOString() : '', e.error, e.id]
             .map(q)
             .join(','),
         );

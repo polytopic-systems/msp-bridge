@@ -13,7 +13,7 @@
  *   GET    /api/settings  PUT /api/settings   audit log on/off, retention, default account (PUT: admin)
  *   GET    /api/audit?before=&account=        audit log, newest first
  */
-import { isAdminRole, resourceUrl, verifySession, type Session } from '../clerk';
+import { clerk, isAdminRole, resourceUrl, verifySession, type Session } from '../clerk';
 import type { Env } from '../env';
 import { ApiError, json, readJson } from '../http';
 import { testCredentials } from '../mcp/firewalla';
@@ -185,7 +185,9 @@ export async function handleApi(req: Request, env: Env, url: URL): Promise<Respo
     const before = Number(url.searchParams.get('before')) || undefined;
     const account = url.searchParams.get('account') || undefined;
     const rows = await readAudit(env, w.tenantId, { before, accountId: account, limit: 50 });
+    const users = await userNames(env, [...new Set(rows.map((r) => r.user_id))]);
     return json({
+      users,
       entries: rows.map((r) => ({
         ...r,
         args: r.args ? safeParse(r.args) : null,
@@ -196,6 +198,25 @@ export async function handleApi(req: Request, env: Env, url: URL): Promise<Respo
   }
 
   throw new ApiError('not_found', 'No such API route.');
+}
+
+/** Display names and emails for audit rows; ids alone when Clerk can't be reached. */
+async function userNames(env: Env, ids: string[]): Promise<Record<string, { name: string | null; email: string | null }>> {
+  if (!ids.length) return {};
+  try {
+    const res = await clerk(env).users.getUserList({ userId: ids, limit: ids.length });
+    return Object.fromEntries(
+      res.data.map((u) => [
+        u.id,
+        {
+          name: [u.firstName, u.lastName].filter(Boolean).join(' ') || null,
+          email: u.emailAddresses.find((e) => e.id === u.primaryEmailAddressId)?.emailAddress ?? null,
+        },
+      ]),
+    );
+  } catch {
+    return {};
+  }
 }
 
 function safeParse(s: string): unknown {
