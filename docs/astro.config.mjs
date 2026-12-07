@@ -16,6 +16,7 @@ export default defineConfig({
       description: 'Documentation for MSP Bridge, the hosted MCP server for Firewalla MSP.',
       logo: { src: './src/assets/logo.svg', replacesTitle: false },
       favicon: '/favicon.svg',
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/polytopic-systems/msp-bridge' }],
       customCss: ['./src/styles/custom.css'],
       lastUpdated: false,
       pagination: true,

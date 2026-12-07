@@ -39,12 +39,51 @@ function headers(env: Env, type: string, cache = 'no-cache'): Record<string, str
   return h;
 }
 
-const fill = (html: string, env: Env) =>
+const fill = (html: string, env: Env, stars: number | null = null) =>
   html
+    .replaceAll('{{REPO_URL}}', `https://github.com/${REPO}`)
+    .replaceAll('{{GH_STARS}}', starsHtml(stars))
     .replaceAll('{{CLERK_PUBLISHABLE_KEY}}', env.CLERK_PUBLISHABLE_KEY)
     .replaceAll('{{MCP_URL}}', `${env.SITE_URL.replace(/\/+$/, '')}/mcp`)
     .replaceAll('{{SITE_URL}}', env.SITE_URL.replace(/\/+$/, ''))
     .replaceAll('{{STAGING_BANNER}}', env.SITE_ENV === 'production' ? '' : '<div class="staging">Staging</div>');
+
+export const REPO = 'polytopic-systems/msp-bridge';
+const STARS_TTL_OK = 3600;
+const STARS_TTL_MISS = 600;
+
+/** The repo's star count from GitHub's API, cached at the edge; null while it can't be read (repo private, rate limit, timeout). */
+export async function repoStars(): Promise<number | null> {
+  const key = new Request(`https://msp-bridge.internal/github-stars/${REPO}`);
+  const cache = typeof caches !== 'undefined' ? (caches as unknown as { default: Cache }).default : null;
+  const hit = await cache?.match(key).catch(() => undefined);
+  if (hit) {
+    const n = Number(await hit.text());
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  let stars: number | null = null;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'msp-bridge-site', 'x-github-api-version': '2022-11-28' },
+      signal: AbortSignal.timeout(1500),
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { stargazers_count?: unknown; private?: unknown };
+      if (body.private !== true && typeof body.stargazers_count === 'number') stars = body.stargazers_count;
+    }
+  } catch {
+    /* timeout or network: show the badge without a count */
+  }
+  const ttl = stars === null ? STARS_TTL_MISS : STARS_TTL_OK;
+  await cache?.put(key, new Response(stars === null ? '-1' : String(stars), { headers: { 'cache-control': `max-age=${ttl}` } })).catch(() => undefined);
+  return stars;
+}
+
+const compact = (n: number) => (n < 1000 ? String(n) : n < 10000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : `${Math.round(n / 1000)}k`);
+
+/** The count half of the GitHub badge, or nothing when the count isn't available. */
+export const starsHtml = (stars: number | null) =>
+  stars === null ? '' : `<span class="gh-count" aria-label="${stars} GitHub stars"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>${compact(stars)}</span>`;
 
 /** CSP for the docs: Starlight's theme script is inline and its search (Pagefind) runs WebAssembly. */
 const DOCS_CSP = [
@@ -74,11 +113,11 @@ export async function handleDocs(req: Request, env: Env, url: URL): Promise<Resp
   return out;
 }
 
-export function handleSite(req: Request, env: Env, url: URL): Response | null {
+export async function handleSite(req: Request, env: Env, url: URL): Promise<Response | null> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return null;
   switch (url.pathname) {
     case '/':
-      return new Response(fill(indexHtml, env), { headers: headers(env, 'text/html; charset=utf-8') });
+      return new Response(fill(indexHtml, env, await repoStars()), { headers: headers(env, 'text/html; charset=utf-8') });
     case '/app':
     case '/app/':
       return new Response(fill(appHtml, env), { headers: headers(env, 'text/html; charset=utf-8') });

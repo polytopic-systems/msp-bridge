@@ -136,6 +136,20 @@ describe('site', () => {
     expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
 
+  it('shows the GitHub badge, with the star count only when GitHub returns one', async () => {
+    const home = await call('GET', '/');
+    expect(home.text).toContain('href="https://github.com/polytopic-systems/msp-bridge"');
+    expect(home.text).not.toContain('gh-count');
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) =>
+      String(input).startsWith('https://api.github.com/repos/polytopic-systems/msp-bridge')
+        ? Response.json({ private: false, stargazers_count: 1234 })
+        : new Response('nope', { status: 404 }),
+    );
+    const withStars = await call('GET', '/');
+    expect(withStars.text).toContain('1.2k');
+    expect(withStars.text).toContain('aria-label="1234 GitHub stars"');
+  });
+
   it('guards /mcp: CORS preflight, 401 with the metadata pointer', async () => {
     expect((await call('OPTIONS', '/mcp')).status).toBe(204);
     const r = await call('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' });

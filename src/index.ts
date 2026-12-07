@@ -25,7 +25,7 @@ export default {
       if (url.pathname === '/healthz') return json({ ok: true });
       const docs = await handleDocs(req, env, url);
       if (docs) return docs;
-      return handleSite(req, env, url) ?? new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
+      return (await handleSite(req, env, url)) ?? new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
     } catch (e) {
       return errorResponse(e);
     }
