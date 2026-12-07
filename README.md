@@ -4,6 +4,14 @@ A hosted, multi-tenant [Firewalla MSP](https://firewalla.com/pages/msp) MCP serv
 [Polytopic Systems](https://github.com/polytopic-systems). Free to use at **[mspbridge.polytopic.systems](https://mspbridge.polytopic.systems)**
 ([docs](https://mspbridge.polytopic.systems/docs/), [privacy](https://mspbridge.polytopic.systems/privacy)).
 
+Run your own copy on your Cloudflare account:
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/polytopic-systems/msp-bridge)
+
+The button copies this repo to your GitHub, creates the Worker and its D1 database, and asks for your own
+`CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `MASTER_KEY`. You set up the Clerk application yourself (Organizations
+on, CIMD or DCR on, `user:org:read` allowed). Step by step: [Self-hosting](https://mspbridge.polytopic.systems/docs/self-host/).
+
 Built on [amittell/firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) by Alex Mittell. See
 [Credits and license](#credits-and-license).
 
@@ -74,9 +82,9 @@ polytopic.systems zone), D1 `msp-bridge` (schema applied), production MCP URL re
 Google sign-in are off in production until they get their own OAuth credentials; email codes work.
 
 ```sh
-npx wrangler secret put CLERK_SECRET_KEY                  # sk_live_… from the Clerk dashboard, production instance
-openssl rand -base64 32 | npx wrangler secret put MASTER_KEY   # a NEW key, never staging's; back it up first
-npm run deploy:prod                                       # also creates the custom domain's DNS record
+npx wrangler secret put CLERK_SECRET_KEY --env production   # sk_live_… from the Clerk dashboard, production instance
+openssl rand -base64 32 | npx wrangler secret put MASTER_KEY --env production   # a NEW key, never staging's
+npm run deploy:prod                                       # env.production; also creates the custom domain's DNS record
 ```
 
 Without the production `MASTER_KEY`, sealed tokens can't be opened: keep a copy somewhere safe.

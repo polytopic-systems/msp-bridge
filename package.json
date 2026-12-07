@@ -14,7 +14,9 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local --env staging",
     "db:migrate:staging": "wrangler d1 migrations apply DB --remote --env staging",
     "deploy:staging": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging",
-    "deploy:prod": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote && wrangler deploy"
+    "deploy:prod": "npm run typecheck && vitest run && wrangler d1 migrations apply DB --remote --env production && wrangler deploy --env production",
+    "deploy": "wrangler deploy",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env production"
   },
   "dependencies": {
     "@clerk/backend": "3.36.0",
@@ -29,5 +31,24 @@
     "typescript": "^5.8.3",
     "vitest": "^3.2.4",
     "wrangler": "4.171.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "CLERK_PUBLISHABLE_KEY": {
+        "description": "Publishable key (pk_test_… or pk_live_…) of your own [Clerk](https://dashboard.clerk.com) application: API keys page. Turn on Organizations in Clerk first."
+      },
+      "CLERK_SECRET_KEY": {
+        "description": "Secret key (sk_test_… or sk_live_…) of the same Clerk application, from its API keys page."
+      },
+      "MASTER_KEY": {
+        "description": "Encrypts the Firewalla MSP API tokens you save. Generate one with `openssl rand -base64 32` and keep a copy somewhere safe: without it saved tokens cannot be opened."
+      },
+      "SITE_URL": {
+        "description": "Leave empty to use this Worker's own URL. Set it (e.g. https://msp.example.com) when you add a custom domain."
+      },
+      "CLERK_AUTHORIZED_PARTIES": {
+        "description": "Leave empty to allow only this site. Comma-separated origins allowed to sign in, if you need more."
+      }
+    }
   }
 }

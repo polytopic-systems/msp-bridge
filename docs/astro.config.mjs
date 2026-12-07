@@ -34,6 +34,7 @@ export default defineConfig({
           ],
         },
         { label: 'Security', slug: 'security' },
+        { label: 'Self-hosting', slug: 'self-host' },
         { label: 'Troubleshooting', slug: 'troubleshooting' },
         { label: 'Privacy policy', slug: 'privacy' },
       ],

@@ -1,3 +1,5 @@
-# Copy to .dev.vars for `npm run dev`. Never commit real values.
-CLERK_SECRET_KEY=sk_test_...
-MASTER_KEY=<openssl rand -base64 32>
+# Secrets for MSP Bridge. The Deploy to Cloudflare button asks for each of these; for `npm run dev`, copy this file to
+# .dev.vars and fill it in. Never commit real values.
+CLERK_PUBLISHABLE_KEY=pk_test_your-clerk-publishable-key # from your Clerk application's API keys page
+CLERK_SECRET_KEY=sk_test_your-clerk-secret-key # from the same page
+MASTER_KEY=replace-with-openssl-rand-base64-32 # openssl rand -base64 32; keep a copy, it opens the saved MSP tokens

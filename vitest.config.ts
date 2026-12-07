@@ -10,7 +10,7 @@ export default defineConfig({
       enforce: 'pre',
       load(id) {
         const file = id.split('?')[0];
-        if (/\.(html|css|svg)$|\.client\.js$/.test(file)) return `export default ${JSON.stringify(readFileSync(file, 'utf8'))};`;
+        if (/\.(html|css|svg|sql)$|\.client\.js$/.test(file)) return `export default ${JSON.stringify(readFileSync(file, 'utf8'))};`;
         return null;
       },
     },

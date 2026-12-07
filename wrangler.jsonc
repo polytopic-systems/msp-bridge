@@ -1,41 +1,64 @@
 {
-  // MSP Bridge: hosted Firewalla MSP MCP (Clerk orgs, sealed MSP tokens in D1).
-  //   npm run deploy:staging   -> msp-bridge-staging.<account>.workers.dev (Clerk development instance)
-  //   npm run deploy:prod      -> mspbridge.polytopic.systems (Clerk production instance, D1 msp-bridge)
-  // Secrets (wrangler secret put <NAME> --env <env>): CLERK_SECRET_KEY, MASTER_KEY (32 random bytes, base64:
+  // MSP Bridge: Firewalla MSP MCP (Clerk orgs, sealed MSP tokens in D1).
+  // The top level is the self-host template used by the Deploy to Cloudflare button and plain `npm run deploy`:
+  // no domains, ids or keys of ours. D1 is created on first deploy, SITE_URL defaults to the Worker's own URL, and
+  // the Clerk keys and MASTER_KEY are asked for at deploy time (.dev.vars.example). See docs/.../self-host.md.
+  //   npm run deploy:staging   -> msp-bridge-staging.<account>.workers.dev (Polytopic, Clerk development instance)
+  //   npm run deploy:prod      -> mspbridge.polytopic.systems (Polytopic, env.production, D1 msp-bridge)
+  // Secrets (wrangler secret put <NAME> [--env <env>]): CLERK_SECRET_KEY, MASTER_KEY (32 random bytes, base64:
   // `openssl rand -base64 32`). Optional: MASTER_KEY_PREVIOUS (rotation), CLERK_JWT_KEY (networkless verification).
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "msp-bridge",
+  "name": "my-msp-bridge",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   // Landing page and dashboard are bundled as text (src/routes/site.ts). The docs (Astro Starlight, docs/) are built into
   // web-dist/docs by the build command and served as static assets at /docs/ through the Worker (src/routes/site.ts).
   "build": { "command": "npm run build:docs" },
   "assets": { "directory": "./web-dist", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
-  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg", "**/*.client.js"], "fallthrough": false }],
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.svg", "**/*.client.js", "**/*.sql"], "fallthrough": false }],
   // geoip-lite reads its database from disk; the upstream server's IP enrichment is skipped on Workers.
   "alias": { "geoip-lite": "./src/shims/geoip-lite.ts" },
   "triggers": { "crons": ["17 4 * * *"] },
+  // Self-host: leave SITE_URL and CLERK_AUTHORIZED_PARTIES empty to use the Worker's own URL; set them when you add a
+  // custom domain. CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY come from your own Clerk application.
   "vars": {
     "SITE_ENV": "production",
-    "SITE_URL": "https://mspbridge.polytopic.systems",
-    "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubXNwYnJpZGdlLnBvbHl0b3BpYy5zeXN0ZW1zJA",
-    "CLERK_AUTHORIZED_PARTIES": "https://mspbridge.polytopic.systems",
+    "SITE_URL": "",
+    "CLERK_AUTHORIZED_PARTIES": "",
     "LOG_LEVEL": "warn"
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge", "database_id": "13ffb401-bd21-4089-8e6b-fdc9361fa34f", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge", "migrations_dir": "migrations" }],
   "ratelimits": [
     { "name": "RL_API", "namespace_id": "7801", "simple": { "limit": 120, "period": 60 } },
     { "name": "RL_MCP", "namespace_id": "7802", "simple": { "limit": 300, "period": 60 } }
   ],
-  // Custom domain on polytopic.systems (approved Dec 6 2026); wrangler deploy creates its DNS record.
-  "routes": [{ "pattern": "mspbridge.polytopic.systems", "custom_domain": true }],
 
   "env": {
+    // The hosted service run by Polytopic Systems.
+    "production": {
+      "name": "msp-bridge",
+      "workers_dev": false,
+      "assets": { "directory": "./web-dist", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+      "vars": {
+        "SITE_ENV": "production",
+        "SITE_URL": "https://mspbridge.polytopic.systems",
+        "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubXNwYnJpZGdlLnBvbHl0b3BpYy5zeXN0ZW1zJA",
+        "CLERK_AUTHORIZED_PARTIES": "https://mspbridge.polytopic.systems",
+        "LOG_LEVEL": "warn"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "msp-bridge", "database_id": "13ffb401-bd21-4089-8e6b-fdc9361fa34f", "migrations_dir": "migrations" }],
+      "ratelimits": [
+        { "name": "RL_API", "namespace_id": "7801", "simple": { "limit": 120, "period": 60 } },
+        { "name": "RL_MCP", "namespace_id": "7802", "simple": { "limit": 300, "period": 60 } }
+      ],
+      // Custom domain on polytopic.systems (approved Dec 6 2026); wrangler deploy creates its DNS record.
+      "routes": [{ "pattern": "mspbridge.polytopic.systems", "custom_domain": true }],
+      "triggers": { "crons": ["17 4 * * *"] }
+    },
     "staging": {
       "name": "msp-bridge-staging",
       "workers_dev": true,

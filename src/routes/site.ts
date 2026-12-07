@@ -85,6 +85,13 @@ const compact = (n: number) => (n < 1000 ? String(n) : n < 10000 ? `${(n / 1000)
 export const starsHtml = (stars: number | null) =>
   stars === null ? '' : `<span class="gh-count" aria-label="${stars} GitHub stars"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>${compact(stars)}</span>`;
 
+/** Shown at /app on a self-hosted copy that has no Clerk publishable key yet. */
+const setupPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSP Bridge: finish setup</title><link rel="stylesheet" href="/site.css"></head><body><main class="wrap" style="padding:80px 24px;max-width:720px">
+<h1>Almost there</h1><p>This copy of MSP Bridge has no Clerk keys yet. Set <code>CLERK_PUBLISHABLE_KEY</code> and
+<code>CLERK_SECRET_KEY</code> from your own Clerk application (Workers &amp; Pages → this Worker → Settings → Variables and
+Secrets), then reload.</p><p>Step by step: <a href="/docs/self-host/">Self-hosting MSP Bridge</a>.</p></main></body></html>`;
+
 /** CSP for the docs: Starlight's theme script is inline and its search (Pagefind) runs WebAssembly. */
 const DOCS_CSP = [
   "default-src 'self'",
@@ -120,6 +127,7 @@ export async function handleSite(req: Request, env: Env, url: URL): Promise<Resp
       return new Response(fill(indexHtml, env, await repoStars()), { headers: headers(env, 'text/html; charset=utf-8') });
     case '/app':
     case '/app/':
+      if (!clerkIssuer(env)) return new Response(setupPage, { status: 503, headers: headers(env, 'text/html; charset=utf-8') });
       return new Response(fill(appHtml, env), { headers: headers(env, 'text/html; charset=utf-8') });
     case '/site.css':
       return new Response(siteCss, { headers: headers(env, 'text/css; charset=utf-8', 'public, max-age=300') });

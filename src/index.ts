@@ -10,12 +10,26 @@ import { errorResponse, json } from './http';
 import { handleApi } from './routes/api';
 import { handleAuthServerMetadata, handleMcp, handleResourceMetadata } from './routes/mcp';
 import { handleDocs, handleSite } from './routes/site';
+import { ensureSchema } from './schema';
 import { purgeAudit } from './store';
 
+/**
+ * Self-hosted copies may leave SITE_URL and CLERK_AUTHORIZED_PARTIES empty: they default to the origin the request
+ * reached (Cloudflare routes a request to this Worker only for its own hostnames).
+ */
+export function withDefaults(env: Env, url: URL): Env {
+  const site = env.SITE_URL?.trim() || url.origin;
+  const parties = env.CLERK_AUTHORIZED_PARTIES?.trim() || site;
+  if (site === env.SITE_URL && parties === env.CLERK_AUTHORIZED_PARTIES) return env;
+  return { ...env, SITE_URL: site, CLERK_AUTHORIZED_PARTIES: parties };
+}
+
 export default {
-  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(req: Request, rawEnv: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    const env = withDefaults(rawEnv, url);
     try {
+      if (url.pathname === '/mcp' || url.pathname === '/mcp/' || url.pathname.startsWith('/api/')) await ensureSchema(env);
       if (url.pathname === '/mcp' || url.pathname === '/mcp/') return await handleMcp(req, env, ctx);
       if (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp') {
         return handleResourceMetadata(env);
@@ -32,6 +46,6 @@ export default {
   },
 
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(purgeAudit(env));
+    ctx.waitUntil(ensureSchema(env).then(() => purgeAudit(env)));
   },
 } satisfies ExportedHandler<Env>;

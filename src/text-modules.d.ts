@@ -14,3 +14,4 @@ declare module '*.client.js' {
   const s: string;
   export default s;
 }
+declare module '*.sql' { const text: string; export default text; }
