@@ -1,7 +1,11 @@
 # MSP Bridge
 
-A hosted, multi-tenant [Firewalla MSP](https://firewalla.com/pages/msp) MCP server on Cloudflare Workers, by Polytopic Systems.
-Free to use.
+A hosted, multi-tenant [Firewalla MSP](https://firewalla.com/pages/msp) MCP server on Cloudflare Workers, by
+[Polytopic Systems](https://github.com/polytopic-systems). Free to use at **[mspbridge.polytopic.systems](https://mspbridge.polytopic.systems)**
+([docs](https://mspbridge.polytopic.systems/docs/), [privacy](https://mspbridge.polytopic.systems/privacy)).
+
+Built on [amittell/firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) by Alex Mittell. See
+[Credits and license](#credits-and-license).
 
 - **Landing page** at `/`, **dashboard** at `/app` (Clerk sign-in, organization switcher, MSP accounts, audit log, settings).
 - **MCP endpoint** at `/mcp` (Streamable HTTP, stateless), protected by **Clerk OAuth** (Clerk is the authorization
@@ -9,8 +13,8 @@ Free to use.
 - **Tenancy:** a tenant is a Clerk organization (a user can be in many; their own "personal" organization works the
   same). An organization holds any number of Firewalla MSP accounts (MSP domain + API token, optional box scope).
 - **Tools:** the 28 read and 11 opt-in write tools of
-  [amittell/firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) (MIT), vendored unchanged apart from
-  two small hosted-mode edits (`scripts/patch-vendor.lua`), plus `list_msp_accounts` and an optional `account` argument
+  [amittell/firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) (MIT), vendored with a few small
+  hosted-mode edits and data fixes (`scripts/patch-vendor.lua`, listed in `vendor/firewalla-mcp-server/PATCHES.md`), plus `list_msp_accounts` and an optional `account` argument
   on every tool.
 
 ## Security model
@@ -85,3 +89,19 @@ luajit scripts/patch-vendor.lua && npm run typecheck && npm test
 ```
 
 Not affiliated with Firewalla Inc.
+
+## Credits and license
+
+- **MSP Bridge** ([mspbridge.polytopic.systems](https://mspbridge.polytopic.systems)) is made by
+  [Polytopic Systems](https://github.com/polytopic-systems).
+- The Firewalla MSP tools come from **[firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server)** by
+  [Alex Mittell](https://github.com/amittell), MIT licensed. Thank you!
+
+MSP Bridge is released under the [MIT License](LICENSE): use it, change it and ship it, free or paid, as long as you
+keep the copyright notices. The vendored upstream code in `vendor/firewalla-mcp-server/` keeps its own
+[MIT License](vendor/firewalla-mcp-server/LICENSE).
+
+If you build on this project, please credit both, for example:
+
+> Based on [MSP Bridge](https://github.com/polytopic-systems/msp-bridge) by Polytopic Systems and
+> [firewalla-mcp-server](https://github.com/amittell/firewalla-mcp-server) by Alex Mittell.

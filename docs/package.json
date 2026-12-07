@@ -1,6 +1,7 @@
 {
   "name": "msp-bridge-docs",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "MSP Bridge documentation and privacy policy (Astro Starlight), served by the Worker at /docs",
   "scripts": {
