@@ -25,6 +25,14 @@ description: How MSP Bridge protects Firewalla MSP API tokens and your organizat
 - Only org admins can add, change or remove MSP accounts, or use write tools.
 - Write tools are off for every account until an admin turns them on.
 
+## Token headers (no sign-in)
+
+A client can send its own MSP API token in the `X-Firewalla-MSP-Token` header instead of signing in. MSP Bridge uses it
+for that request only: it is not saved, not written to the audit log and not logged, and Cloudflare's per-request logs
+are turned off for MSP Bridge so headers aren't recorded there either. The token is only sent to the `*.firewalla.net`
+domain given in `X-Firewalla-MSP-Domain`. Write tools are offered only with `X-Firewalla-Write-Tools: true`. A
+self-hosted copy can turn this mode off by setting the `MCP_TOKEN_HEADER` variable to `off`.
+
 ## The service
 
 - Runs on Cloudflare Workers; data is stored in Cloudflare D1.

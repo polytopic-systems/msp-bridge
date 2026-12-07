@@ -17,7 +17,7 @@ import type { OAuthIdentity, Membership } from '../clerk';
 import { isAdminRole } from '../clerk';
 import type { Env } from '../env';
 import { getTenant, writeAudit, type AccountRow, type MspRequest } from '../store';
-import { auditContext, clientFor, placeholderClient } from './firewalla';
+import { auditContext, clientFor, directClient, placeholderClient } from './firewalla';
 
 export const EXTRA_TOOLS = ['list_msp_accounts'] as const;
 
@@ -32,6 +32,8 @@ type Ctx = {
   accounts: AccountRow[];
   requestId: string | null;
   waitUntil: (p: Promise<unknown>) => void;
+  /** Token-header mode: the MSP token came in this request's headers. Nothing is stored or audited. */
+  direct?: { token: string };
 };
 
 /** Which tenant a call without an explicit account means: the org picked at OAuth consent, else personal. */
@@ -134,13 +136,19 @@ const text = (t: string, isError = false) => ({ content: [{ type: 'text', text: 
  * Builds the server for one request. `resolution` is the account this request's tools/call (or the default) maps to.
  */
 export async function serverFor(ctx: Ctx, resolution: Resolution): Promise<Server> {
-  const client = resolution.ok ? await clientFor(ctx.env, resolution.account) : placeholderClient();
+  const client = !resolution.ok
+    ? placeholderClient()
+    : ctx.direct
+      ? directClient(resolution.account, ctx.direct.token)
+      : await clientFor(ctx.env, resolution.account);
   const server = buildServer(client, canWrite(resolution));
   // Clients show this name; upstream's instructions are kept, in hosted wording.
   const internals = server as unknown as { _serverInfo: { name: string; version: string; title?: string }; _instructions?: string };
   internals._serverInfo = { ...internals._serverInfo, name: 'msp-bridge', title: 'MSP Bridge (Firewalla MSP)' };
   if (internals._instructions) {
-    internals._instructions = `${hostedWording(internals._instructions)}\n\nMSP Bridge: this server can reach several Firewalla MSP accounts. Call list_msp_accounts to see them, and pass \`account\` (id or slug) to any tool to pick one; without it, the organization's default account is used.`;
+    internals._instructions = ctx.direct
+      ? `${hostedWording(internals._instructions)}\n\nMSP Bridge: this connection uses one Firewalla MSP account, given by the client's token headers; the \`account\` argument is ignored.`
+      : `${hostedWording(internals._instructions)}\n\nMSP Bridge: this server can reach several Firewalla MSP accounts. Call list_msp_accounts to see them, and pass \`account\` (id or slug) to any tool to pick one; without it, the organization's default account is used.`;
   }
   const listTools = handlerOf(server, 'tools/list');
   const callTool = handlerOf(server, 'tools/call');
@@ -214,6 +222,7 @@ export async function serverFor(ctx: Ctx, resolution: Resolution): Promise<Serve
     return result as never;
 
     function audit(status: 'ok' | 'error' | 'denied', error: string | null, reqs: MspRequest[], ms: number) {
+      if (ctx.direct) return Promise.resolve(); // token-header mode keeps no record
       const p = writeAudit(ctx.env, {
         tenantId: account.tenant_id,
         accountId: account.id,

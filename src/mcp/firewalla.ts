@@ -73,6 +73,16 @@ export async function clientFor(env: Env, row: AccountRow): Promise<FirewallaCli
   return client;
 }
 
+/**
+ * A client for a token sent in the request headers (no sign-in): built for this request only, never cached, so the
+ * token isn't kept after the request.
+ */
+export function directClient(row: AccountRow, token: string): FirewallaClient {
+  const client = new FirewallaClient(configFor(row, token));
+  (client as unknown as { api: { defaults: { adapter: unknown } } }).api.defaults.adapter = recordingAdapter;
+  return client;
+}
+
 /** A client that is never used to call out: lets tools/list work before an account is picked. */
 export function placeholderClient(): FirewallaClient {
   return new FirewallaClient(configFor({ msp_domain: 'unset.invalid', box_id: null, default_box_id: null } as AccountRow, 'none'));

@@ -3,7 +3,7 @@ title: Privacy policy
 description: What MSP Bridge stores, what it sends where, and how long it keeps it.
 ---
 
-_Last updated: December 6, 2026_
+_Last updated: December 7, 2026_
 
 MSP Bridge is a hosted MCP server for Firewalla MSP, run by Polytopic Systems at `mspbridge.polytopic.systems`. This
 page describes what the service collects, why, who else handles it, and how long it is kept. It describes what the
@@ -55,12 +55,18 @@ When your AI client calls a tool, MSP Bridge calls the Firewalla MSP API with th
 result to your client. Results are not written to the database. They may be held in memory for up to two minutes as a
 cache for later calls on the same account.
 
+### MSP tokens sent in request headers
+
+An MCP client can send a Firewalla MSP API token and MSP domain in request headers instead of signing in. MSP Bridge
+uses them to answer that request and then discards them. They are not stored, not written to the audit log and not
+logged, and no account or sign-in record is made.
+
 ### Operational logs
 
 The service writes operational logs to Cloudflare: warnings and errors (for example, why a sign-in token was
 refused) and a line for each Firewalla API request with its method and path (no query string). Paths can contain box
 ids, device MAC addresses and alarm, rule or list ids. API tokens and Firewalla responses are not logged. Cloudflare
-also records basic details of each request to the service, such as its time, URL and status, as part of these logs.
+does not record request headers or details of each request for MSP Bridge: those request logs are turned off.
 
 ### Cookies
 
@@ -86,7 +92,7 @@ We don't sell or rent personal data, and don't share it with anyone else.
 | MSP accounts and sealed tokens | Until an admin removes the account. Removing it deletes the sealed token at once. |
 | Organization settings and the membership copy | While the service runs. The membership copy is refreshed from Clerk at least every five minutes while you use the MCP endpoint. |
 | Cached Firewalla results | Up to two minutes, in memory. |
-| Operational logs | As long as Cloudflare keeps Worker logs. |
+| Operational logs | Up to 7 days, as Cloudflare keeps Worker logs. |
 | Your Clerk account | Until you delete it. |
 
 ## Your choices

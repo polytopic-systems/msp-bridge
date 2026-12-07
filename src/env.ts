@@ -16,6 +16,8 @@ export interface Env {
   CLERK_JWT_KEY?: string;
   MASTER_KEY: string;
   MASTER_KEY_PREVIOUS?: string;
+  /** "off" turns off token-header mode on /mcp (X-Firewalla-MSP-Token without sign-in). On by default. */
+  MCP_TOKEN_HEADER?: string;
   /** Rate limits (optional bindings). */
   RL_API?: RateLimit;
   RL_MCP?: RateLimit;

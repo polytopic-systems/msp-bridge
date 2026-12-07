@@ -113,7 +113,8 @@
         <div><p><b>Claude</b> (web, desktop, mobile): Settings → Connectors → Add custom connector, and paste:</p><div class="code">{{MCP_URL}}</div></div>
         <div><p><b>Claude Code</b>:</p><div class="code">claude mcp add --transport http msp-bridge {{MCP_URL}}</div></div>
         <div><p><b>Cursor, VS Code, Windsurf</b> and other clients:</p><div class="code">{ "mcpServers": { "msp-bridge": { "url": "{{MCP_URL}}" } } }</div></div>
-        <div><p><b>Several MSP accounts?</b> Each tool takes an optional <code>account</code>. Ask your assistant to run <code>list_msp_accounts</code>, or set a default per organization.</p></div>
+        <div><p><b>Managing many MSPs?</b> That's what accounts are for: add every MSP account to your organization, and each tool takes an optional <code>account</code>. Ask your assistant to run <code>list_msp_accounts</code>, or set a default per organization.</p></div>
+        <div><p><b>Just one MSP, no sign-in?</b> Clients that can send headers can pass your own token instead. It is used for that request only and never stored. <a href="/docs/connect/#without-sign-in-one-msp-with-token-headers">Token headers</a></p></div>
       </div>
     </div>
   </section>

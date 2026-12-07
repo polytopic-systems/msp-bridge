@@ -3,8 +3,13 @@ title: MSP accounts
 description: Add, scope, rotate and remove Firewalla MSP accounts.
 ---
 
-An MSP account is one Firewalla MSP domain and API token. An organization can have as many as it needs. Only org admins
-can add, change or remove them; every member can use them.
+An MSP account is one Firewalla MSP domain and API token. Accounts are how MSP Bridge manages many MSPs: an organization
+can hold as many as it needs, every member's AI client can reach all of them through one connection, and each call
+names the account it acts on (or uses the default). Only org admins can add, change or remove them; every member can
+use them.
+
+For a single MSP without signing in, you can instead send the token in request headers. See
+[Without sign-in](/docs/connect/#without-sign-in-one-msp-with-token-headers).
 
 ## Fields
 

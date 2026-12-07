@@ -3,6 +3,13 @@ title: Getting started
 description: Sign in, add a Firewalla MSP account and connect your AI client.
 ---
 
+MSP Bridge is built for managing **many MSP accounts** from one place. You sign in, keep every MSP account in an
+organization, and your AI client reaches all of them through one URL, with roles and an audit log. The steps below set
+that up.
+
+Just want to try it with one MSP? Skip sign-in and send your token in headers: see
+[Without sign-in](/docs/connect/#without-sign-in-one-msp-with-token-headers).
+
 ## 1. Sign in and choose an organization
 
 Open the [dashboard](https://mspbridge.polytopic.systems/app) and sign in or create an account with your email
@@ -23,7 +30,9 @@ You need to be an **admin** of the organization.
 5. Optionally pick a **box scope** or a **default box**, and decide whether to allow write tools.
 6. Choose **Save account**.
 
-The first account you add becomes the organization's default. See [MSP accounts](/docs/accounts/) for every setting.
+Add one account for each MSP you manage; an organization can hold as many as you need, and your AI can use any of
+them. The first account you add becomes the organization's default. See [MSP accounts](/docs/accounts/) for every
+setting.
 
 ## 3. Connect your AI client
 

@@ -35,6 +35,7 @@ Built on [amittell/firewalla-mcp-server](https://github.com/amittell/firewalla-m
 | Write tools | Off by default per account; an admin turns them on, and then only admins can call them. |
 | MCP auth | Clerk OAuth access tokens, audience-checked against `<SITE_URL>/mcp`. Org memberships are read from Clerk's Backend API (cached 5 minutes in D1), so removing someone from an org cuts their access. |
 | Audit | Every tool call: user, OAuth client, tool, arguments (secret-looking keys redacted), status, duration, and every MSP API request (UTC ms, method, path, status, latency) for matching against the MSP portal. Dashboard changes are always logged. Retention per org (default 90 days, daily cron purge). |
+| Token headers (no sign-in) | A client may send `X-Firewalla-MSP-Token` + `X-Firewalla-MSP-Domain` instead of OAuth: one MSP, used for that request only, never stored, audited or logged; write tools only with `X-Firewalla-Write-Tools: true`. `MCP_TOKEN_HEADER=off` disables it. Workers invocation logs are off so headers aren't recorded. Accounts with sign-in remain the way to manage many MSPs. |
 | Key rotation | Set the new `MASTER_KEY`, keep the old one as `MASTER_KEY_PREVIOUS`; envelopes open with either (key id in the envelope). |
 
 ## Layout
